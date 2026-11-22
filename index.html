@@ -107,6 +107,19 @@ header h1 {
     font-weight:700;
 }
 
+/* Top Promo / Announcement Banner */
+.promo-banner {
+    background:linear-gradient(90deg, #ff9900, #ffb84d);
+    color:#131921;
+    text-align:center;
+    padding:9px 14px;
+    font-size:0.9rem;
+    font-weight:700;
+    letter-spacing:0.2px;
+    box-shadow:0 2px 4px rgba(0,0,0,0.08);
+    transition:opacity 0.3s ease;
+}
+
 .container {
     max-width:1200px;
     margin:20px auto;
@@ -172,7 +185,7 @@ header h1 {
 .product-title {
     font-size:1rem;
     font-weight:600;
-    margin-bottom:10px;
+    margin-bottom:8px;
     display:-webkit-box;
     -webkit-line-clamp:2;
     -webkit-box-orient:vertical;
@@ -180,10 +193,14 @@ header h1 {
     min-height:2.4rem;
 }
 .product-price {
-    font-size:1.2rem;
-    font-weight:bold;
-    color:#B12704;
-    margin-bottom:15px;
+    font-size:0.88rem;
+    font-weight:600;
+    color:#0f5132;
+    background:#f0f7f4;
+    padding:6px 8px;
+    border-radius:4px;
+    margin-bottom:14px;
+    line-height:1.4;
 }
 .buy-btn {
     margin-top:auto;
@@ -231,6 +248,11 @@ footer {
 <!-- Sub-category Bar -->
 <div class="subcat-bar" id="subcatBar"></div>
 
+<!-- Top Promo Banner -->
+<div class="promo-banner" id="promoBanner">
+    🔥 Today's Handpicked Amazon Deals — Click "Today View Deal" to Check Live Offers!
+</div>
+
 <div class="container">
     <div class="product-grid" id="productGrid">
         <div class="no-products">Loading products...</div>
@@ -244,6 +266,21 @@ footer {
 
 <script>
 const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSBiv4n4--Ia-T6SMiAgE8pXeFHyMQXVW6PAO90kDFvvLszTN73OQQ8msnyddALTL1D2pm0eQlvqEVa/pub?output=csv';
+
+// Rotating Top Banner Messages
+const bannerMessages = [
+    "🔥 Today's Handpicked Amazon Deals — Click 'Today View Deal' to Check Live Offers!",
+    "⚡ Top Trending Gadgets, Mobiles & Home Essentials Updated Regularly",
+    "🛒 Direct Safe Shopping on Amazon.in — Check Latest Discounts & Bank Offers"
+];
+let bannerIndex = 0;
+setInterval(() => {
+    const bannerEl = document.getElementById('promoBanner');
+    if (bannerEl && bannerMessages.length > 1) {
+        bannerIndex = (bannerIndex + 1) % bannerMessages.length;
+        bannerEl.textContent = bannerMessages[bannerIndex];
+    }
+}, 4000);
 
 let allProducts = [];
 let currentCategory = 'all';
@@ -467,9 +504,9 @@ function displayProducts(products) {
             <div class="product-info">
                 <div class="product-category-tag">${category}</div>
                 <div class="product-title" title="${title}">${title}</div>
-                <div class="product-price">₹${price}</div>
+                ${price ? `<div class="product-price">${price}</div>` : ''}
                 <a href="${link}" target="_blank"
-                rel="noopener noreferrer" class="buy-btn">View Deal</a>
+                rel="noopener noreferrer" class="buy-btn">Today View Deal</a>
             </div>
         </div>
         `;
@@ -513,7 +550,7 @@ function applyFilters() {
 
         let queryMatch = true;
         if (query !== '') {
-            queryMatch = p.title.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+            queryMatch = p.title.toLowerCase().includes(query) || p.category.toLowerCase().includes(query) || p.price.toLowerCase().includes(query);
         }
 
         return catMatch && subMatch && queryMatch;
